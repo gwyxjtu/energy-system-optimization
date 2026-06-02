@@ -251,16 +251,20 @@ projects/{project_id}/
 | [06-project-management.md](references/06-project-management.md) | 项目管理规范 |
 | [07-report-template.md](references/07-report-template.md) | 规划报告模板规范 |
 | [08-input-parsing.md](references/08-input-parsing.md) | 输入解析规范 |
-| [09-medium-deep-geothermal.md](references/09-medium-deep-geothermal.md) | 中深层地源热泵设备定义（新设备） |
-| [01-device-knowledge-ghp-d.md](references/01-device-knowledge-ghp-d.md) | 中深层地源热泵详细定义 |
-| [case-study-mining-area.md](references/case-study-mining-area.md) | 矿区能源系统规划案例 |
-
-### 特殊设备
-
-| 设备 | 说明 | 详见 |
-|------|------|------|
-| 中深层地源热泵 | 只能供热，不能供冷，COP=5-8 | [09-medium-deep-geothermal.md](references/09-medium-deep-geothermal.md) |
+| [09-medium-deep-geothermal.md](references/09-medium-deep-geothermal.md) | 中深层地源热泵设备知识（新设备） |
+| [llm-api-wrapper.md](references/llm-api-wrapper.md) | LLM API调用封装（重试、续写、代码提取） |
+| [case-study-mining-area.md](references/case-study-mining-area.md) | 案例：肃北矿区项目 |
+| [device_defaults.json](references/device_defaults.json) | 设备默认参数 |
 | **代码模板** | |
+| [templates/planning_problem_full.py](templates/planning_problem_full.py) | 完整能源规划问题代码模板 |
+| [templates/device_constraints_snippets.py](templates/device_constraints_snippets.py) | 各设备约束代码片段 |
+| [templates/energy_balance_templates.py](templates/energy_balance_templates.py) | 能量平衡代码模板 |
+| [templates/project_manager.py](templates/project_manager.py) | 项目管理代码 |
+| [templates/report_generator.py](templates/report_generator.py) | 报告生成代码 |
+| **辅助脚本** | |
+| [scripts/validate_model.py](scripts/validate_model.py) | 模型验证脚本 |
+| [scripts/parameter_checker.py](scripts/parameter_checker.py) | 参数完备性检查 |
+| [scripts/input_parser.py](scripts/input_parser.py) | 输入解析脚本 |
 | [templates/planning_problem_full.py](templates/planning_problem_full.py) | 完整能源规划问题代码模板 |
 | [templates/device_constraints_snippets.py](templates/device_constraints_snippets.py) | 各设备约束代码片段 |
 | [templates/energy_balance_templates.py](templates/energy_balance_templates.py) | 能量平衡代码模板 |
@@ -340,6 +344,54 @@ p_sell = [model.addVar(vtype=GRB.CONTINUOUS, lb=0, ub=0, name=f"p_sell[{t}]") fo
 2. 段落中的关键数值（使用正则表达式）
 3. 注释和附录中的补充信息
 
+## 必需数据文件
+
+本skill需要配合以下数据文件使用（来自ChickenPlan4LLM项目）：
+
+### 负荷仿真数据 (data/load/)
+- **路径**: `ChickenPlan4LLM/data/load/`
+- **大小**: 72MB, 123个CSV文件
+- **格式**: `{建筑类型}_{省份}_{城市}_load.csv`
+- **内容**: EnergyPlus仿真生成的逐时负荷数据（8760小时）
+- **列**: Electricity Load, Heating Load, Cooling Load, Solar Radiation
+
+### 光伏辐照数据 (data/solar/)
+- **路径**: `ChickenPlan4LLM/data/solar/`
+- **大小**: 9.6MB, 32个CSV文件
+- **格式**: `{省份}_{城市}_pv.csv`
+- **内容**: 典型气象年逐时太阳辐射强度
+
+### 知识库映射文件
+- `load_knowledge_set.json`: 省份→建筑类型→负荷文件路径映射
+- `ggp_knowledge_set.json`: 省份→光伏文件路径、分时电价、热价、冷价
+
+### 数据加载方法
+```python
+# 根据省份和建筑类型加载负荷数据
+def load_data(province, building_type, p_max, g_max, q_max):
+    # 从load_knowledge_set.json获取文件路径
+    # 读取CSV并按峰值缩放
+    load = pd.read_csv(file_path)
+    p_load = load['Electricity Load [kwh]'] / max(load['Electricity Load [kwh]']) * p_max
+    g_load = load['Heating Load [kwh]'] / max(load['Heating Load [kwh]']) * g_max
+    q_load = load['Cooling Load [kwh]'] / max(load['Cooling Load [kwh]']) * q_max
+    r_solar = load['Environment:Site Direct Solar Radiation Rate per Area [W/m2](Hourly)']
+    return p_load, g_load, q_load, r_solar
+```
+
+**⚠️ 重要**: 不要用数学公式生成负荷数据，必须使用真实仿真数据。动态生成的数据不准确，没有地区和建筑类型差异。
+
+## LLM调用封装
+
+原项目提供了完整的OpenAI API调用封装（`module/utils.py`），包含：
+- `call_openai()`: 非流式调用，支持重试和续写
+- `call_openai_stream()`: 流式输出
+- `count_tokens()`: token计算
+- `extract_code_block()`: 从LLM输出提取代码块
+- `insert_print()`: 在代码中插入结果打印
+
+详见 [references/llm-api-wrapper.md](references/llm-api-wrapper.md)
+
 ## 注意事项
 
 1. **变量命名规范**：装机容量用`{prefix}_inst`，逐时变量用`{prefix}_{name}[t]`
@@ -349,3 +401,4 @@ p_sell = [model.addVar(vtype=GRB.CONTINUOUS, lb=0, ub=0, name=f"p_sell[{t}]") fo
 5. **负荷方向**：g_load、p_load、q_load必须在能量平衡等式右侧
 6. **参数优先级**：用户输入 > 补充参数 > 知识库默认值
 7. **项目独立性**：每个项目独立存储，支持随时保存和恢复
+8. **数据真实性**：必须使用EnergyPlus仿真数据，不要用数学公式近似生成
