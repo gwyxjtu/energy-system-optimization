@@ -1,0 +1,139 @@
+{
+    "pv": {
+        "comment": "光伏板 (Photovoltaic)",
+        "pv_max": 10000,
+        "pv_min": 0,
+        "cost_pv": 700,
+        "life_pv": 20,
+        "k_pv": 0.21
+    },
+    "sc": {
+        "comment": "太阳能集热器 (Solar Collector)",
+        "sc_max": 10000,
+        "sc_min": 0,
+        "cost_sc": 800,
+        "life_sc": 20,
+        "k_sc": 0.72
+    },
+    "fc": {
+        "comment": "氢燃料电池 (Fuel Cell)",
+        "fc_max": 10000,
+        "fc_min": 0,
+        "cost_fc": 8000,
+        "life_fc": 10,
+        "k_fc_p": 15,
+        "k_fc_g": 22,
+        "eta_ex": 0.95
+    },
+    "el": {
+        "comment": "电解槽 (Electrolyzer)",
+        "el_max": 10000,
+        "el_min": 0,
+        "cost_el": 2240,
+        "life_el": 7,
+        "k_el": 0.0182
+    },
+    "eb": {
+        "comment": "电锅炉 (Electric Boiler)",
+        "eb_max": 10000,
+        "eb_min": 0,
+        "cost_eb": 500,
+        "life_eb": 10,
+        "k_eb": 0.9
+    },
+    "hp": {
+        "comment": "空气源热泵 (Heat Pump)",
+        "hp_max": 10000,
+        "hp_min": 0,
+        "cost_hp": 3000,
+        "life_hp": 15,
+        "k_hp_g": 2.0,
+        "k_hp_q": 3.0
+    },
+    "ghp": {
+        "comment": "地源热泵 (Ground source Heat Pump)",
+        "ghp_max": 10000,
+        "ghp_min": 0,
+        "cost_ghp": 6000,
+        "life_ghp": 15,
+        "k_ghp_g": 3.54,
+        "k_ghp_q": 4.5
+    },
+    "gb": {
+        "comment": "燃气锅炉 (Gas Boiler)",
+        "gb_max": 10000,
+        "gb_min": 0,
+        "cost_gb": 500,
+        "life_gb": 10,
+        "k_gb": 0.9,
+        "LHV_ng": 10
+    },
+    "ch": {
+        "comment": "冷水机组 (Chiller)",
+        "ch_max": 10000,
+        "ch_min": 0,
+        "cost_ch": 3000,
+        "life_ch": 10,
+        "cop_ch": 4.5
+    },
+    "abc": {
+        "comment": "吸收式制冷机 (Absorption Chiller)",
+        "abc_max": 10000,
+        "abc_min": 0,
+        "cost_abc": 3000,
+        "life_abc": 10,
+        "k_abc": 1.0
+    },
+    "hst": {
+        "comment": "储氢罐 (Hydrogen Storage Tank)",
+        "hst_max": 10000,
+        "hst_min": 0,
+        "cost_hst": 3000,
+        "life_hst": 15
+    },
+    "tank": {
+        "comment": "蓄水箱 (Water Tank) - 热水箱/冷水箱共用",
+        "tank_max": 10000,
+        "tank_min": 0,
+        "cost_tank": 5,
+        "life_tank": 20,
+        "t_ht_max": 80,
+        "t_ht_min": 20,
+        "t_ct_max": 13,
+        "t_ct_min": 4,
+        "mu_tank_loss": 0.1
+    },
+    "bs": {
+        "comment": "蓄电池 (Battery Storage)",
+        "bs_max": 10000,
+        "bs_min": 0,
+        "cost_bs": 1500,
+        "life_bs": 10,
+        "eta_ch": 0.95,
+        "eta_dis": 0.95
+    },
+    "wt": {
+        "comment": "风电 (Wind Turbine)",
+        "wt_max": 10000,
+        "wt_min": 0,
+        "cost_wt": 5000,
+        "life_wt": 20,
+        "k_wt": 0.3
+    },
+    "price": {
+        "comment": "能源价格默认值",
+        "TOU_power": [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5],
+        "p_sell_price": 0,
+        "g_price": 5.4,
+        "q_price": 9.5,
+        "h_price": 20.0,
+        "h_sell_price": 15.0,
+        "g_gas_price": 5.0
+    },
+    "carbon": {
+        "comment": "碳排放因子",
+        "alpha_e": 0.5839,
+        "alpha_h2": 1.74,
+        "alpha_gas": 1.535
+    }
+}
